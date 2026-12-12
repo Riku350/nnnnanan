@@ -122,20 +122,20 @@ export default function App() {
   // Brief Himalayan Loading Screen
   if (loading) {
     return (
-      <div className="fixed inset-0 flex flex-col items-center justify-center bg-[#0D241B] text-[#FAF9F6] px-6 text-center">
+      <div className="fixed inset-0 flex flex-col items-center justify-center bg-[#0F2B20] text-[#FAF8F2] px-6 text-center">
         <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: 0.25 }}
           className="flex flex-col items-center"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#C8A45D]/45 bg-[#143327] text-[#DFC07F]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#C8A45D]/45 bg-[#173C2D] text-[#DFC07F]">
             <Mountain className="h-8 w-8" />
           </div>
           <h1 className="mt-5 font-display text-3xl font-semibold text-[#DFC07F]">
             Riddhi Siddhi Yatra Club
           </h1>
-          <p className="mt-2 text-xs tracking-wider text-[#FAF9F6]/70">
+          <p className="mt-2 text-xs tracking-wider text-[#FAF8F2]/75">
             Laxman Jhula · Rishikesh
           </p>
           <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-white/10">
@@ -153,21 +153,32 @@ export default function App() {
 
   if (loadError || !data) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6] p-6 text-center">
-        <h1 className="font-display text-3xl font-semibold text-[#0D241B]">
-          Unable to load Riddhi Siddhi Yatra Club
-        </h1>
-        <p className="mt-2 text-sm text-[#4C6158]">{loadError || 'Please check your connection.'}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setLoading(true);
-            loadData();
-          }}
-          className="mt-5 min-h-[44px] rounded-xl bg-[#0D241B] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
-        >
-          Retry
-        </button>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F2] p-6 text-center">
+        <div className="max-w-md rounded-2xl border border-[#0F2B20]/10 bg-white p-8 shadow-sm">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2B20] text-[#DFC07F]">
+            <Mountain className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 font-display text-3xl font-semibold text-[#0F2B20]">
+            Riddhi Siddhi Yatra Club
+          </h1>
+          <p className="mt-2 text-sm font-medium text-[#0F2B20]">
+            वेबसाइट लोड करने में समस्या हुई / Unable to load data
+          </p>
+          <p className="mt-2 text-xs text-[#4C6158] leading-relaxed">
+            {loadError || 'Please check your internet connection and try again.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setLoadError(null);
+              loadData();
+            }}
+            className="mt-6 min-h-[46px] w-full rounded-xl bg-[#0F2B20] px-5 py-2.5 text-sm font-semibold text-[#DFC07F] hover:bg-[#173C2D] cursor-pointer"
+          >
+            पुनः प्रयास करें / Retry
+          </button>
+        </div>
       </div>
     );
   }

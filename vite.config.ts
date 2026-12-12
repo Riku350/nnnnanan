@@ -47,8 +47,12 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/uploads\//, /^\/ws/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/uploads\//, /^\/media\//, /^\/ws/],
           runtimeCaching: [
+            {
+              urlPattern: /^\/(api|auth|uploads|media)\//i,
+              handler: 'NetworkOnly',
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

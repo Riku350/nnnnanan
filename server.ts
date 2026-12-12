@@ -210,8 +210,17 @@ app.get('/uploads/:fileName', (req, res) => {
 });
 
 // ============================================================================
-// 2. PUBLIC CUSTOMER API
+// 2. PUBLIC CUSTOMER API (Every /api/* response strictly returns JSON)
 // ============================================================================
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, database: 'sqlite', timestamp: new Date().toISOString() });
+});
+
 app.get('/api/public/bootstrap', (_req, res) => {
   res.json({
     services: getAllServices(),
@@ -655,6 +664,7 @@ app.get('/api/admin/analytics', requireAdmin, (_req, res) => {
 app.get('/api/admin/bookings', requireAdmin, (req, res) => {
   const q = String(req.query['q'] || '').trim();
   const status = String(req.query['status'] || '').trim();
+  const filter = String(req.query['filter'] || '').trim();
 
   const clauses: string[] = [];
   const params: unknown[] = [];
@@ -662,6 +672,9 @@ app.get('/api/admin/bookings', requireAdmin, (req, res) => {
   if (status && VALID_STATUSES.has(status as BookingStatus)) {
     clauses.push('status = ?');
     params.push(status);
+  }
+  if (filter === 'today') {
+    clauses.push("(date(created_at) = date('now') OR travel_date = date('now'))");
   }
   if (q) {
     const like = `%${q}%`;
@@ -1150,6 +1163,22 @@ app.put('/api/admin/settings', requireAdmin, (req: AdminRequest, res) => {
   res.json({ settings });
 });
 
+// Strict JSON 404 & Error Handlers for /api/* — NEVER fall through to HTML SPA fallback
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+  if (req.path.startsWith('/api/')) {
+    console.error('API Error:', err);
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'Internal server error',
+    });
+    return;
+  }
+  next(err);
+});
+
 // ============================================================================
 // 5. SERVER BOOTSTRAP (Express + WebSockets + Vite Dev / Prod Dist)
 // ============================================================================
@@ -1180,11 +1209,13 @@ async function startServer() {
   });
 
   if (!isProd) {
-    const hmrDisabled = process.env['DISABLE_HMR'] === 'true';
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: hmrDisabled ? false : { server },
+        ws: {
+          server,
+          path: '/__vite_hmr',
+        },
       },
       appType: 'spa',
     });

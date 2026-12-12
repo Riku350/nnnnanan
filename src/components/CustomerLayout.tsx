@@ -33,12 +33,12 @@ const DESKTOP_NAV = [
 const MOBILE_TABS = [
   { label: 'Home', path: '/', icon: Home },
   { label: 'Services', path: '/services', icon: Compass },
-  { label: 'Bookings', path: '/my-booking', icon: CalendarCheck },
+  { label: 'My Booking', path: '/my-booking', icon: CalendarCheck },
   { label: 'Gallery', path: '/gallery', icon: Images },
-  { label: 'Profile', path: '/profile', icon: User },
+  { label: 'Menu', path: '/profile', icon: User },
 ];
 
-const FOOTER_SERVICES_COL_1 = [
+const FOOTER_COL_1 = [
   { label: 'River Rafting', path: '/river-rafting' },
   { label: 'Bungee Jumping', path: '/bungee-jumping' },
   { label: 'Flying Fox', path: '/flying-fox' },
@@ -47,11 +47,11 @@ const FOOTER_SERVICES_COL_1 = [
   { label: 'Hotels & Rooms', path: '/hotels-rooms' },
 ];
 
-const FOOTER_SERVICES_COL_2 = [
+const FOOTER_COL_2 = [
   { label: 'Bike & Scooty Rental', path: '/bike-scooty-rental' },
   { label: 'Char Dham Yatra', path: '/char-dham-yatra' },
   { label: 'Ganga Aarti', path: '/ganga-aarti' },
-  { label: 'Taxi & Transportation', path: '/taxi-transportation' },
+  { label: 'Taxi & Transport', path: '/taxi-transportation' },
   { label: 'Tour Guide', path: '/tour-guide' },
   { label: 'Travel Packages', path: '/travel-packages' },
 ];
@@ -69,36 +69,31 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
 
   const isServiceRoute = (p: string) =>
     p === '/services' ||
-    FOOTER_SERVICES_COL_1.some((s) => s.path === p) ||
-    FOOTER_SERVICES_COL_2.some((s) => s.path === p && s.path !== '/travel-packages');
+    FOOTER_COL_1.some((s) => s.path === p) ||
+    FOOTER_COL_2.some((s) => s.path === p && s.path !== '/travel-packages');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#10241C]">
-      {/* Strict 3-Zone Top Bar Contract */}
+    <div className="min-h-screen flex flex-col bg-[#FAF8F2] text-[#132A20]">
+      {/* Clean 3-Zone Top Header */}
       <header
         className={`sticky top-0 z-40 h-16 transition-colors duration-200 ${
           isHome
-            ? 'bg-[#0D241B]/95 text-[#FAF9F6] border-b border-[#C8A45D]/20 backdrop-blur-md'
-            : 'bg-[#FAF9F6]/95 text-[#0D241B] border-b border-[#0D241B]/10 backdrop-blur-md'
+            ? 'bg-[#0F2B20]/95 text-white border-b border-[#C8A45D]/20 backdrop-blur-md'
+            : 'bg-white/95 text-[#0F2B20] border-b border-[#0F2B20]/10 backdrop-blur-md'
         }`}
       >
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => onNavigate('/')}
             className={`font-display text-xl sm:text-2xl font-semibold tracking-tight whitespace-nowrap shrink-0 cursor-pointer ${
-              isHome ? 'text-[#DFC07F]' : 'text-[#0D241B]'
+              isHome ? 'text-[#DFC07F]' : 'text-[#0F2B20]'
             }`}
           >
             {settings.business_name || 'Riddhi Siddhi Yatra Club'}
           </button>
 
-          {/* Zone 2: 5 concise single-line nav links */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
-          >
+          <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-7 text-sm font-medium">
             {DESKTOP_NAV.map((item) => {
               const active =
                 item.path === '/'
@@ -115,17 +110,17 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
                     isHome
                       ? active
                         ? 'text-[#DFC07F]'
-                        : 'text-[#FAF9F6]/80 hover:text-white'
+                        : 'text-white/80 hover:text-white'
                       : active
-                      ? 'text-[#0D241B] font-semibold'
-                      : 'text-[#4C6158] hover:text-[#0D241B]'
+                      ? 'text-[#0F2B20] font-semibold'
+                      : 'text-[#52675E] hover:text-[#0F2B20]'
                   }`}
                 >
                   {item.label}
                   {active && (
                     <span
                       className={`absolute inset-x-0 -bottom-0.5 h-0.5 ${
-                        isHome ? 'bg-[#C8A45D]' : 'bg-[#0D241B]'
+                        isHome ? 'bg-[#C8A45D]' : 'bg-[#0F2B20]'
                       }`}
                     />
                   )}
@@ -134,15 +129,14 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
             })}
           </nav>
 
-          {/* Zone 3: 1 Primary CTA Action */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => onOpenBooking()}
-              className={`min-h-[40px] rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`min-h-[42px] rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isHome
-                  ? 'bg-[#C8A45D] text-[#0D241B] hover:bg-[#DFC07F]'
-                  : 'bg-[#0D241B] text-[#FAF9F6] hover:bg-[#143327]'
+                  ? 'bg-[#C8A45D] text-[#0F2B20] hover:bg-[#DFC07F]'
+                  : 'bg-[#0F2B20] text-white hover:bg-[#163C2D]'
               }`}
             >
               Book Now
@@ -151,57 +145,41 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
 
-      {/* Footer */}
-      <footer className="bg-[#0D241B] text-[#FAF9F6] border-t border-[#C8A45D]/20 pb-24 md:pb-12 pt-16">
+      {/* Clean Forest Green Footer */}
+      <footer className="bg-[#0F2B20] text-[#FAF8F2] border-t border-[#C8A45D]/20 pb-24 md:pb-12 pt-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-            {/* Brand & Address */}
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               <h3 className="font-display text-2xl font-semibold text-[#DFC07F]">
                 {settings.business_name}
               </h3>
-              <p className="text-sm leading-relaxed text-[#FAF9F6]/75">
-                Hosted by <span className="text-white font-medium">{settings.owner_name}</span>.
-                Authentic Rishikesh adventure experiences, serene riverside stays, and devoted Char Dham pilgrimages.
+              <p className="text-sm text-white/75 leading-relaxed">
+                Owner: <span className="text-white font-medium">{settings.owner_name}</span>
               </p>
-              <div className="space-y-2.5 pt-2 text-sm text-[#FAF9F6]/80">
+              <div className="space-y-2.5 text-sm text-white/80">
                 <p className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A45D]" />
                   <span>{settings.address}</span>
                 </p>
-                <a
-                  href={`tel:+91${cleanPhone}`}
-                  className="flex items-center gap-2.5 hover:text-[#DFC07F] transition-colors"
-                >
+                <a href={`tel:+91${cleanPhone}`} className="flex items-center gap-2.5 hover:text-[#DFC07F]">
                   <Phone className="h-4 w-4 shrink-0 text-[#C8A45D]" />
                   <span className="font-mono tabular-nums">+91 {settings.phone}</span>
                 </a>
-                <a
-                  href={`mailto:${settings.business_email}`}
-                  className="flex items-center gap-2.5 hover:text-[#DFC07F] transition-colors break-all"
-                >
+                <a href={`mailto:${settings.business_email}`} className="flex items-center gap-2.5 hover:text-[#DFC07F] break-all">
                   <Mail className="h-4 w-4 shrink-0 text-[#C8A45D]" />
                   <span>{settings.business_email}</span>
                 </a>
               </div>
             </div>
 
-            {/* Adventures & Stays */}
             <div>
-              <h4 className="text-sm font-semibold tracking-wide text-[#DFC07F]">
-                Adventures & Stays
-              </h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/75">
-                {FOOTER_SERVICES_COL_1.map((item) => (
+              <h4 className="text-sm font-semibold text-[#DFC07F]">Adventure & Stay</h4>
+              <ul className="mt-3.5 space-y-2 text-sm text-white/75">
+                {FOOTER_COL_1.map((item) => (
                   <li key={item.path}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(item.path)}
-                      className="hover:text-white transition-colors cursor-pointer"
-                    >
+                    <button type="button" onClick={() => onNavigate(item.path)} className="hover:text-white cursor-pointer">
                       {item.label}
                     </button>
                   </li>
@@ -209,19 +187,12 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
               </ul>
             </div>
 
-            {/* Yatra, Rentals & Guides */}
             <div>
-              <h4 className="text-sm font-semibold tracking-wide text-[#DFC07F]">
-                Yatra & Mobility
-              </h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#FAF9F6]/75">
-                {FOOTER_SERVICES_COL_2.map((item) => (
+              <h4 className="text-sm font-semibold text-[#DFC07F]">Yatra & Transport</h4>
+              <ul className="mt-3.5 space-y-2 text-sm text-white/75">
+                {FOOTER_COL_2.map((item) => (
                   <li key={item.path}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(item.path)}
-                      className="hover:text-white transition-colors cursor-pointer"
-                    >
+                    <button type="button" onClick={() => onNavigate(item.path)} className="hover:text-white cursor-pointer">
                       {item.label}
                     </button>
                   </li>
@@ -229,61 +200,38 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
               </ul>
             </div>
 
-            {/* Quick Actions & Install App */}
-            <div className="space-y-4">
-              <h4 className="text-sm font-semibold tracking-wide text-[#DFC07F]">
-                Traveller Desk
-              </h4>
-              <ul className="space-y-2.5 text-sm text-[#FAF9F6]/75">
+            <div className="space-y-3.5">
+              <h4 className="text-sm font-semibold text-[#DFC07F]">Quick Links</h4>
+              <ul className="space-y-2 text-sm text-white/75">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/my-booking')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Track My Booking
+                  <button type="button" onClick={() => onNavigate('/my-booking')} className="hover:text-white cursor-pointer">
+                    My Booking / मेरी बुकिंग
                   </button>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/gallery')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Photo & Video Gallery
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/contact')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Contact & Payment Desk
+                  <button type="button" onClick={() => onNavigate('/contact')} className="hover:text-white cursor-pointer">
+                    Contact Us / संपर्क करें
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={() => onNavigate('/admin')}
-                    className="inline-flex items-center gap-1.5 text-[#DFC07F]/90 hover:text-[#DFC07F] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[#DFC07F] hover:text-white cursor-pointer"
                   >
                     <Shield className="h-3.5 w-3.5" />
-                    <span>Admin Portal</span>
+                    <span>Admin Panel</span>
                   </button>
                 </li>
               </ul>
-
               <div className="pt-2">
                 <PWAInstallButton variant="outline" className="w-full" />
               </div>
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#FAF9F6]/60 sm:flex-row">
-            <p>
-              © {new Date().getFullYear()} {settings.business_name}. All rights reserved. Laxman Jhula, Rishikesh.
-            </p>
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row">
+            <p>© {new Date().getFullYear()} {settings.business_name} · Laxman Jhula, Rishikesh</p>
             <div className="flex items-center gap-5">
               {settings.instagram_url && (
                 <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" className="hover:text-white">
@@ -305,23 +253,23 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button (Positioned cleanly above mobile bottom bar) */}
+      {/* Floating WhatsApp Button */}
       <a
         href={`https://wa.me/91${cleanWhatsapp}?text=${encodeURIComponent(
-          'Namaste Riddhi Siddhi Yatra Club! I would like to inquire about Rishikesh bookings.'
+          'Namaste Riddhi Siddhi Yatra Club! Mujhe Rishikesh booking ke baare me jankari chahiye.'
         )}`}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="fixed right-4 bottom-20 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#1B6B46] text-white shadow-xl ring-2 ring-[#C8A45D]/60 transition-transform duration-200 hover:scale-105 hover:bg-[#145537] md:right-6 md:bottom-6"
+        aria-label="WhatsApp Riddhi Siddhi Yatra Club"
+        className="fixed right-4 bottom-20 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#1C7C4D] text-white shadow-xl ring-2 ring-[#C8A45D]/70 hover:bg-[#15623C] transition-transform hover:scale-105 md:right-6 md:bottom-6"
       >
         <MessageCircle className="h-6 w-6" />
       </a>
 
-      {/* Mobile App-Like Bottom Tab Bar (<= 15% aggregate sticky cap) */}
+      {/* Simple Large-Tap Mobile Bottom Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#0D241B]/10 bg-white/95 backdrop-blur-md md:hidden pb-safe"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#0F2B20]/10 bg-white/95 backdrop-blur-md md:hidden pb-safe"
       >
         <div className="grid h-15 grid-cols-5 items-center">
           {MOBILE_TABS.map((tab) => {
@@ -337,12 +285,12 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
                 key={tab.path}
                 type="button"
                 onClick={() => onNavigate(tab.path)}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                  active ? 'text-[#0D241B]' : 'text-[#5C7067]'
+                className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                  active ? 'text-[#0F2B20]' : 'text-[#52675E]'
                 }`}
               >
-                <Icon className={`h-5 w-5 ${active ? 'text-[#9E7C3B] stroke-[2.25]' : ''}`} />
-                <span className={`text-[10px] tracking-tight ${active ? 'font-semibold text-[#0D241B]' : 'font-medium'}`}>
+                <Icon className={`h-5 w-5 ${active ? 'text-[#9A7835] stroke-[2.25]' : ''}`} />
+                <span className={`text-[10px] ${active ? 'font-semibold text-[#0F2B20]' : 'font-medium'}`}>
                   {tab.label}
                 </span>
               </button>

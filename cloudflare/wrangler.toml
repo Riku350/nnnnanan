@@ -7,18 +7,15 @@ compatibility_flags = ["nodejs_compat"]
 ADMIN_EMAIL = "godrikuop@gmail.com"
 BUSINESS_NAME = "Riddhi Siddhi Yatra Club"
 
-# Cloudflare D1 SQLite Database
 [[d1_databases]]
 binding = "DB"
 database_name = "riddhi_siddhi_yatra_db"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
-# Cloudflare R2 Media Storage (Images, Videos, Banners, Payment QR)
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
 bucket_name = "riddhi-siddhi-yatra-media"
 
-# Cloudflare Durable Objects for Realtime WebSocket Booking Updates
 [[durable_objects.bindings]]
 name = "BOOKING_HUB"
 class_name = "BookingRealtimeHub"
@@ -27,13 +24,8 @@ class_name = "BookingRealtimeHub"
 tag = "v1"
 new_sqlite_classes = ["BookingRealtimeHub"]
 
-# Static SPA assets built by Vite (Cloudflare Pages / Workers Assets)
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
-
-# Required Cloudflare Secrets (configure with `wrangler secret put <NAME>`):
-# - GOOGLE_CLIENT_ID
-# - GOOGLE_CLIENT_SECRET
-# - SESSION_SECRET
-# - TURNSTILE_SECRET_KEY
+run_worker_first = ["/api/*", "/auth/*", "/media/*", "/ws"]

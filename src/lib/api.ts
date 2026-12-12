@@ -17,6 +17,12 @@ import type {
 // Kept strictly in JS memory (never persisted to localStorage/sessionStorage)
 let adminBearerToken: string | null = null;
 
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '').replace(/\/+$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 export function setAdminToken(token: string | null): void {
   adminBearerToken = token;
 }
@@ -27,28 +33,57 @@ export function getAdminToken(): string | null {
 
 async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
+  headers.set('Accept', 'application/json');
   if (adminBearerToken && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${adminBearerToken}`);
   }
   if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const resp = await fetch(url, {
-    ...options,
-    headers,
-    credentials: 'include',
-  });
+
+  let resp: Response;
+  try {
+    resp = await fetch(apiUrl(url), {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
+  } catch {
+    throw new Error('Network error: unable to reach the server. Please check your internet connection and retry.');
+  }
+
+  const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+  const isJson = contentType.includes('application/json');
+
   if (!resp.ok) {
-    let message = `Request failed (${resp.status})`;
-    try {
-      const errBody = (await resp.json()) as { error?: string };
-      if (errBody.error) message = errBody.error;
-    } catch {
-      // keep default
+    let message = `Server error (${resp.status})`;
+    if (isJson) {
+      try {
+        const errBody = (await resp.json()) as { error?: string };
+        if (errBody.error) message = errBody.error;
+      } catch {
+        // fallback to status message
+      }
+    } else {
+      message =
+        resp.status === 404
+          ? 'Backend API endpoint was not found. Please check your Cloudflare Worker/server routing.'
+          : `Backend returned an unexpected non-JSON response (HTTP ${resp.status}).`;
     }
     throw new Error(message);
   }
-  return (await resp.json()) as T;
+
+  if (!isJson) {
+    throw new Error(
+      'Backend API returned HTML instead of JSON. Please verify the API route and Cloudflare Worker configuration.'
+    );
+  }
+
+  try {
+    return (await resp.json()) as T;
+  } catch {
+    throw new Error('Received malformed JSON from the server. Please retry.');
+  }
 }
 
 // --- Public Customer API ---
@@ -133,10 +168,13 @@ export function fetchAdminAnalytics(): Promise<AdminAnalytics> {
   return apiFetch<AdminAnalytics>('/api/admin/analytics');
 }
 
-export function fetchAdminBookings(params: { q?: string; status?: string } = {}): Promise<{ bookings: BookingRecord[] }> {
+export function fetchAdminBookings(
+  params: { q?: string; status?: string; filter?: 'today' } = {}
+): Promise<{ bookings: BookingRecord[] }> {
   const qs = new URLSearchParams();
   if (params.q) qs.set('q', params.q);
   if (params.status && params.status !== 'All') qs.set('status', params.status);
+  if (params.filter) qs.set('filter', params.filter);
   return apiFetch<{ bookings: BookingRecord[] }>(`/api/admin/bookings?${qs.toString()}`);
 }
 
@@ -159,11 +197,17 @@ export function deleteAdminBooking(id: string): Promise<{ ok: boolean }> {
 export async function downloadBookingsCsv(): Promise<void> {
   const headers = new Headers();
   if (adminBearerToken) headers.set('Authorization', `Bearer ${adminBearerToken}`);
-  const resp = await fetch('/api/admin/bookings/export.csv', {
+  const resp = await fetch(apiUrl('/api/admin/bookings/export.csv'), {
     headers,
     credentials: 'include',
   });
-  if (!resp.ok) throw new Error('Unable to export booking records.');
+  if (!resp.ok) {
+    throw new Error('Unable to export booking records.');
+  }
+  const ct = (resp.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html')) {
+    throw new Error('Export failed: received unexpected HTML response.');
+  }
   const blob = await resp.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -197,17 +241,60 @@ export function fetchAdminAuditLogs(): Promise<{ logs: AuditLogItem[] }> {
   return apiFetch<{ logs: AuditLogItem[] }>('/api/admin/audit-logs');
 }
 
-export function uploadAdminMedia(file: File): Promise<{
+export function uploadAdminMedia(
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<{
   mediaUrl: string;
   r2Key: string;
   mediaType: 'image' | 'video';
   storage: 'r2' | 'local';
 }> {
-  const form = new FormData();
-  form.append('file', file);
-  return apiFetch('/api/admin/upload', {
-    method: 'POST',
-    body: form,
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', apiUrl('/api/admin/upload'));
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Accept', 'application/json');
+    if (adminBearerToken) {
+      xhr.setRequestHeader('Authorization', `Bearer ${adminBearerToken}`);
+    }
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      const ct = (xhr.getResponseHeader('content-type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        reject(new Error(`Upload failed: server returned non-JSON response (HTTP ${xhr.status}).`));
+        return;
+      }
+      try {
+        const parsed = JSON.parse(xhr.responseText) as {
+          mediaUrl?: string;
+          r2Key?: string;
+          mediaType?: 'image' | 'video';
+          storage?: 'r2' | 'local';
+          error?: string;
+        };
+        if (xhr.status >= 200 && xhr.status < 300 && parsed.mediaUrl) {
+          resolve({
+            mediaUrl: parsed.mediaUrl,
+            r2Key: parsed.r2Key || '',
+            mediaType: parsed.mediaType === 'video' ? 'video' : 'image',
+            storage: parsed.storage === 'r2' ? 'r2' : 'local',
+          });
+        } else {
+          reject(new Error(parsed.error || `Upload failed (${xhr.status})`));
+        }
+      } catch {
+        reject(new Error('Upload failed: invalid server response.'));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error while uploading media.'));
+    const form = new FormData();
+    form.append('file', file);
+    xhr.send(form);
   });
 }
 
